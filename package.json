@@ -1,0 +1,25 @@
+{
+  "name": "pixiplate",
+  "version": "1.0.0",
+  "description": "PixiJS v7.x Boilerplate",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@types/node": "^22.15.2",
+    "dat.gui": "^0.7.9",
+    "gsap": "^3.12.7",
+    "i18next": "^25.1.2",
+    "leva": "^0.10.0",
+    "pixi.js": "^8.9.1",
+    "vite": "^6.3.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-linux-x64-gnu": "4.40.0"
+  }
+}
