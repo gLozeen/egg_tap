@@ -1,9 +1,11 @@
 import { Application, Assets, Container, Sprite } from "pixi.js";
 import { Phase, PhaseHandler } from "./types";
 import { manifest } from "./assets";
+import { Spine } from "@esotericsoftware/spine-pixi-v8";
 
 export class PhaseMachine {
   private app?: Application;
+  private way: number = 0;
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
@@ -21,6 +23,36 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
+      const egg = Spine.from({
+        skeleton: "egg-skeleton",
+        atlas: "egg-atlas",
+        scale: 1.4,
+      });
+
+      egg.x = 500;
+      egg.y = 500;
+
+      console.log(egg.state.data.skeletonData.animations);
+
+      egg.interactive = true;
+      egg.cursor = "pointer";
+
+      this.app.stage.addChild(egg);
+
+      egg.on("pointerdown", () => {
+        if (
+          egg.state.getCurrent(0)!.animationLast >
+          egg.state.getCurrent(0)!.animationEnd - 0.2
+        ) {
+          egg.state.setAnimation(
+            0,
+            this.way == 0 ? "step_left" : "step_right",
+            false
+          );
+          this.way = this.way == 0 ? 1 : 0;
+        }
+      });
+      egg.state.setAnimation(0, "start", false);
       return "idle";
     },
     idle: async () => {

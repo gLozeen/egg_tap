@@ -1,0 +1,10 @@
+animation_egg_way.webp
+size:1024,256
+filter:Linear,Linear
+scale:0.5
+way/way_0
+bounds:2,2,275,244
+way/way_3
+bounds:279,2,275,244
+way/way_5
+bounds:556,2,275,244

@@ -1,0 +1,12 @@
+animation_egg_end_effect.webp
+size:512,256
+filter:Linear,Linear
+circle
+bounds:2,126,128,128
+flare
+bounds:132,126,128,128
+flare_straight
+bounds:2,2,48,122
+particle_yellow
+bounds:262,220,33,34
+offsets:8,8,50,50
