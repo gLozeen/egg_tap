@@ -8,6 +8,7 @@
     "dev": "vite --host 0.0.0.0"
   },
   "dependencies": {
+    "@esotericsoftware/spine-pixi-v8": "~4.2.0",
     "@types/node": "^22.15.2",
     "dat.gui": "^0.7.9",
     "gsap": "^3.12.7",

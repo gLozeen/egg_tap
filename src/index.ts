@@ -2,7 +2,7 @@ import * as PIXI from "pixi.js";
 import { gsap } from "gsap";
 import { PixiPlugin } from "gsap/PixiPlugin";
 import { PhaseMachine } from "./phase-machine";
-import './i18n';
+import "./i18n";
 
 // регистрация плагина
 gsap.registerPlugin(PixiPlugin);
