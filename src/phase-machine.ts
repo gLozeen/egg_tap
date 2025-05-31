@@ -1,15 +1,24 @@
-import { Application, Assets, Container, Sprite } from "pixi.js";
+import { Application, Assets, BitmapFont, BitmapText } from "pixi.js";
 import { Phase, PhaseHandler } from "./types";
 import { manifest } from "./assets";
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
+import { EggController } from "./egg";
 
 export class PhaseMachine {
   private app?: Application;
-  private way: number = 0;
+  private N: number = Math.floor(Math.random() * (85 - 5) + 5);
+  private tap_count: number = 0;
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
-      await Assets.loadBundle(["main"]);
+      await Assets.loadBundle([
+        "egg",
+        "egg_effects",
+        "egg_end_effect",
+        "egg_way",
+        "thunderbolt",
+        "fonts",
+      ]);
       return "init";
     },
     init: async () => {
@@ -23,36 +32,40 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
-      const egg = Spine.from({
-        skeleton: "egg-skeleton",
-        atlas: "egg-atlas",
+      const egg_end = Spine.from({
+        skeleton: "egg_end_effect-skeleton",
+        atlas: "egg_end_effect-atlas",
         scale: 1.4,
       });
-
-      egg.x = 500;
-      egg.y = 500;
-
-      console.log(egg.state.data.skeletonData.animations);
-
-      egg.interactive = true;
-      egg.cursor = "pointer";
-
-      this.app.stage.addChild(egg);
-
-      egg.on("pointerdown", () => {
-        if (
-          egg.state.getCurrent(0)!.animationLast >
-          egg.state.getCurrent(0)!.animationEnd - 0.2
-        ) {
-          egg.state.setAnimation(
-            0,
-            this.way == 0 ? "step_left" : "step_right",
-            false
-          );
-          this.way = this.way == 0 ? 1 : 0;
-        }
+      const egg_way = Spine.from({
+        skeleton: "egg_way-skeleton",
+        atlas: "egg_way-atlas",
+        scale: 1,
       });
-      egg.state.setAnimation(0, "start", false);
+      const thunderbolt = Spine.from({
+        skeleton: "thunderbolt-skeleton",
+        atlas: "thunderbolt-atlas",
+        scale: 1,
+      });
+
+      const egg = new EggController();
+
+      console.log(this.N);
+
+      this.app.stage.addChild(egg.egg);
+
+      this.app.stage.addChild(egg.egg_effects);
+
+      const text = new BitmapText({
+        text: "69",
+        style: { fontFamily: "Arial", fontSize: 35 },
+      });
+
+      text.x = 800;
+      text.y = 500;
+
+      this.app.stage.addChild(text);
+
       return "idle";
     },
     idle: async () => {
