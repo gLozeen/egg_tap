@@ -32,6 +32,9 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
+      //@ts-ignore
+      globalThis.__PIXI_APP__ = this.app;
+
       const egg_end = Spine.from({
         skeleton: "egg_end_effect-skeleton",
         atlas: "egg_end_effect-atlas",
@@ -56,13 +59,17 @@ export class PhaseMachine {
 
       this.app.stage.addChild(egg.egg_effects);
 
-      const text = new BitmapText({
-        text: "69",
-        style: { fontFamily: "Arial", fontSize: 35 },
-      });
+ const text = new BitmapText({
+     text: '10,000.00',
+     style: {
+        fontFamily: 'Gold', // the name of the font in the fnt file
+        fontSize: 24,
+        align: 'center',
+     }
+ })
 
-      text.x = 800;
-      text.y = 500;
+      text.x = 100;
+      text.y = 100;
 
       this.app.stage.addChild(text);
 

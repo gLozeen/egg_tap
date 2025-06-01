@@ -69,7 +69,7 @@ export const manifest = {
       name: "fonts",
       assets: [
         {
-          alias: "font-gold",
+          alias: "Gold",
           src: "fonts/Gold.fnt",
         },
       ],
