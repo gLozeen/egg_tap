@@ -1,12 +1,21 @@
-import { Application, Assets, BitmapFont, BitmapText } from "pixi.js";
+import {
+  Application,
+  Assets,
+  BitmapFont,
+  BitmapText,
+  Sprite,
+  Texture,
+} from "pixi.js";
 import { Phase, PhaseHandler } from "./types";
 import { manifest } from "./assets";
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { EggStore } from "./eggStore";
+import { Finances } from "./finances";
 
 export class PhaseMachine {
   private app?: Application;
   private N: number = 0;
+  private finances: Finances = new Finances();
   private eggStore: EggStore = new EggStore();
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
@@ -18,6 +27,7 @@ export class PhaseMachine {
         "egg_way",
         "thunderbolt",
         "fonts",
+        "images",
       ]);
       return "init";
     },
@@ -32,25 +42,31 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
+      const background = new Sprite(Texture.from("maingame_bg"));
+      background.anchor.set(0.5);
+      background.x = this.app.screen.width / 2;
+      background.y = this.app.screen.height / 2;
+      this.app.stage.addChild(background);
+
       //@ts-ignore
       globalThis.__PIXI_APP__ = this.app;
 
       const egg = Spine.from({
         skeleton: "egg-skeleton",
         atlas: "egg-atlas",
-        scale: 1.4,
+        scale: 2,
       });
 
       const egg_effects = Spine.from({
         skeleton: "egg_effects-skeleton",
         atlas: "egg_effects-atlas",
-        scale: 1,
+        scale: 1.42,
       });
       egg_effects.state.setAnimation(0, "hold", false);
       egg.state.setAnimation(0, "start", false);
 
-      egg.x = 500;
-      egg.y = 500;
+      egg.x = this.app.screen.width / 2;
+      egg.y = this.app.screen.height / 1.65;
       egg_effects.x = egg.x;
       egg_effects.y = egg.y;
       egg.interactive = true;
@@ -83,7 +99,7 @@ export class PhaseMachine {
       text.anchor.set(0.5);
 
       text.x = egg.x;
-      text.y = 650;
+      text.y = 800;
 
       this.app.stage.addChild(egg);
 
@@ -154,8 +170,10 @@ export class PhaseMachine {
 
         this.eggStore.tapCount++;
 
+        this.finances.tapHandler();
+
         this.eggStore.text.text =
-          this.eggStore.tapCount.toLocaleString("en-US");
+          this.finances.totalBet.toLocaleString("en-US");
       }
 
       return "win";
@@ -164,6 +182,7 @@ export class PhaseMachine {
       if (this.eggStore.tapCount == this.N) {
         this.N = 0;
         this.eggStore.tapCount = 0;
+        this.finances.winHandler();
       }
       return "idle";
     },

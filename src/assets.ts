@@ -70,7 +70,20 @@ export const manifest = {
       assets: [
         {
           alias: "Gold",
-          src: "fonts/Gold.fnt",
+          src: "fonts/Gold/Gold.fnt",
+        },
+        {
+          alias: "winbox",
+          src: "fonts/winbox/winbox.fnt",
+        },
+      ],
+    },
+    {
+      name: "images",
+      assets: [
+        {
+          alias: "background",
+          src: "img/background/atlas-hdpi.json",
         },
       ],
     },
