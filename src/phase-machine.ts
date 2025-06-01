@@ -20,15 +20,7 @@ export class PhaseMachine {
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
-      await Assets.loadBundle([
-        "egg",
-        "egg_effects",
-        "egg_end_effect",
-        "egg_way",
-        "thunderbolt",
-        "fonts",
-        "images",
-      ]);
+      await Assets.loadBundle(["animations", "fonts", "images"]);
       return "init";
     },
     init: async () => {
