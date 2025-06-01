@@ -2,12 +2,12 @@ import { Application, Assets, BitmapFont, BitmapText } from "pixi.js";
 import { Phase, PhaseHandler } from "./types";
 import { manifest } from "./assets";
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
-import { EggController } from "./egg";
+import { EggStore } from "./eggStore";
 
 export class PhaseMachine {
   private app?: Application;
-  private N: number = Math.floor(Math.random() * (85 - 5) + 5);
-  private tap_count: number = 0;
+  private N: number = 0;
+  private eggStore: EggStore = new EggStore();
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
@@ -35,6 +35,27 @@ export class PhaseMachine {
       //@ts-ignore
       globalThis.__PIXI_APP__ = this.app;
 
+      const egg = Spine.from({
+        skeleton: "egg-skeleton",
+        atlas: "egg-atlas",
+        scale: 1.4,
+      });
+
+      const egg_effects = Spine.from({
+        skeleton: "egg_effects-skeleton",
+        atlas: "egg_effects-atlas",
+        scale: 1,
+      });
+      egg_effects.state.setAnimation(0, "hold", false);
+      egg.state.setAnimation(0, "start", false);
+
+      egg.x = 500;
+      egg.y = 500;
+      egg_effects.x = egg.x;
+      egg_effects.y = egg.y;
+      egg.interactive = true;
+      egg.cursor = "pointer";
+
       const egg_end = Spine.from({
         skeleton: "egg_end_effect-skeleton",
         atlas: "egg_end_effect-atlas",
@@ -51,32 +72,100 @@ export class PhaseMachine {
         scale: 1,
       });
 
-      const egg = new EggController();
+      const text = new BitmapText({
+        text: 0,
+        style: {
+          fontFamily: "Gold",
+          fontSize: 24,
+        },
+      });
 
-      console.log(this.N);
+      text.anchor.set(0.5);
 
-      this.app.stage.addChild(egg.egg);
+      text.x = egg.x;
+      text.y = 650;
 
-      this.app.stage.addChild(egg.egg_effects);
+      this.app.stage.addChild(egg);
 
- const text = new BitmapText({
-     text: '10,000.00',
-     style: {
-        fontFamily: 'Gold', // the name of the font in the fnt file
-        fontSize: 24,
-        align: 'center',
-     }
- })
-
-      text.x = 100;
-      text.y = 100;
+      this.app.stage.addChild(egg_effects);
 
       this.app.stage.addChild(text);
+
+      this.eggStore.setSpines(egg, egg_effects, text);
 
       return "idle";
     },
     idle: async () => {
+      if (this.N == 0) this.N = Math.floor(Math.random() * (85 - 5) + 5);
+      console.log(this.N);
+
+      await new Promise<void>((resolve) => {
+        this.eggStore.egg?.on("pointerdown", () => {
+          this.eggStore.egg?.removeListener("pointerdown");
+          resolve();
+        });
+      });
+      return "tap";
+    },
+    tap: async () => {
+      let isSuper = this.eggStore.tapCount >= 60 ? true : false;
+      if (
+        this.eggStore.egg &&
+        this.eggStore.egg_effects &&
+        this.eggStore.text
+      ) {
+        if (
+          this.eggStore.egg.state.getCurrent(0)!.animationLast + 0.8 <
+          this.eggStore.egg.state.getCurrent(0)!.animationEnd
+        ) {
+          this.eggStore.egg.state.timeScale = 3;
+        } else {
+          this.eggStore.egg.state.timeScale = 2;
+        }
+
+        this.eggStore.egg.state.setAnimation(
+          0,
+          isSuper
+            ? this.eggStore.side == 0
+              ? "two_step_left"
+              : "two_step_right"
+            : this.eggStore.side == 0
+            ? "step_left"
+            : "step_right",
+          false
+        );
+
+        if (
+          this.eggStore.egg_effects.state.getCurrent(0)?.animationLast !=
+          this.eggStore.egg_effects.state.getCurrent(0)!.animationEnd
+        ) {
+          this.eggStore.egg_effects.state.timeScale = 3;
+        } else {
+          this.eggStore.egg_effects.state.timeScale = 1.5;
+        }
+        if (this.eggStore.tapCount >= 30)
+          this.eggStore.egg_effects.state.setAnimation(
+            0,
+            this.eggStore.side == 0 ? "two_step_left" : "two_step_right",
+            false
+          );
+
+        this.eggStore.side = this.eggStore.side == 0 ? 1 : 0;
+
+        this.eggStore.tapCount++;
+
+        this.eggStore.text.text =
+          this.eggStore.tapCount.toLocaleString("en-US");
+      }
+
       return "win";
+    },
+    win: async () => {
+      if (this.eggStore.tapCount == this.N) {
+        this.N = 0;
+        this.eggStore.tapCount = 0;
+      }
+      return "idle";
     },
   } as const;
 
@@ -88,7 +177,6 @@ export class PhaseMachine {
     console.groupEnd();
     console.group(`Phase {${phase}}`);
     const nextPhase: Phase = await this.phases[phase]();
-    if (nextPhase == "win") return NaN;
     this.execute(nextPhase);
   }
 }
