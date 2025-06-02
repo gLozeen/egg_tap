@@ -2,7 +2,7 @@ import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { BitmapText } from "pixi.js";
 import { WinModal } from "./win-modal";
 
-export class EggStore {
+class EggStore {
   side: number = 0;
   tapCount: number = 0;
   egg?: Spine;
@@ -22,3 +22,4 @@ export class EggStore {
     this.winModal = winModal;
   }
 }
+export const eggStore: EggStore = new EggStore();
