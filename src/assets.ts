@@ -43,6 +43,22 @@ export const manifest = {
           alias: "thunderbolt-atlas",
           src: "animations/thunderbolt/1/animation_thunderbolt.atlas",
         },
+        {
+          alias: "animation_phoenix_cash-atlas",
+          src: "animations/animation_phoenix_cash/1/animation_phoenix_cash.atlas",
+        },
+        {
+          alias: "animation_phoenix_cash-skeleton",
+          src: "animations/animation_phoenix_cash/animation_phoenix_cash.json",
+        },
+        {
+          alias: "winbox-atlas",
+          src: "animations/winbox/1/animation_winbox.atlas",
+        },
+        {
+          alias: "winbox-skeleton",
+          src: "animations/winbox/animation_winbox.json",
+        },
       ],
     },
     {
@@ -53,7 +69,7 @@ export const manifest = {
           src: "fonts/Gold/Gold.fnt",
         },
         {
-          alias: "winbox",
+          alias: "winbox-font",
           src: "fonts/winbox/winbox.fnt",
         },
       ],

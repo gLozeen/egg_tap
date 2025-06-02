@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@esotericsoftware/spine-pixi-v8": "~4.2.0",
+    "@pixi/ui": "^2.2.4",
     "@types/node": "^22.15.2",
     "dat.gui": "^0.7.9",
     "gsap": "^3.12.7",

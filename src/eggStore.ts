@@ -1,5 +1,6 @@
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { BitmapText } from "pixi.js";
+import { WinModal } from "./win-modal";
 
 export class EggStore {
   side: number = 0;
@@ -7,10 +8,17 @@ export class EggStore {
   egg?: Spine;
   egg_effects?: Spine;
   text?: BitmapText;
+  winModal?: WinModal;
 
-  setSpines(egg?: Spine, egg_effect?: Spine, text?: BitmapText) {
+  setStore(
+    egg?: Spine,
+    egg_effect?: Spine,
+    text?: BitmapText,
+    winModal?: WinModal
+  ) {
     this.egg = egg;
     this.egg_effects = egg_effect;
     this.text = text;
+    this.winModal = winModal;
   }
 }

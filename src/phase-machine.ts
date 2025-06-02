@@ -11,6 +11,8 @@ import { manifest } from "./assets";
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { EggStore } from "./eggStore";
 import { Finances } from "./finances";
+import { WinModal } from "./win-modal";
+import { SmartContainer } from "./lib/gameRenderer";
 
 export class PhaseMachine {
   private app?: Application;
@@ -25,7 +27,6 @@ export class PhaseMachine {
     },
     init: async () => {
       this.app = new Application();
-
       await this.app.init({
         width: window.innerWidth,
         height: window.innerHeight,
@@ -34,10 +35,23 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
+      this.app.stage = new SmartContainer({
+        landscapeData: {
+          align: "center",
+        },
+        portraitData: {
+          align: "center",
+        },
+        visible: true,
+      });
+
+      this.app.stage.width = window.innerWidth;
+      this.app.stage.height = window.innerHeight;
+
       const background = new Sprite(Texture.from("maingame_bg"));
       background.anchor.set(0.5);
-      background.x = this.app.screen.width / 2;
-      background.y = this.app.screen.height / 2;
+      // background.x = this.app.screen.width / 2;
+      // background.y = this.app.screen.height / 2;
       this.app.stage.addChild(background);
 
       //@ts-ignore
@@ -54,12 +68,13 @@ export class PhaseMachine {
         atlas: "egg_effects-atlas",
         scale: 1.42,
       });
+
       egg_effects.state.setAnimation(0, "hold", false);
       egg.state.setAnimation(0, "start", false);
 
-      egg.x = this.app.screen.width / 2;
+      // egg.x = this.app.screen.width / 2;
       egg.y = this.app.screen.height / 1.65;
-      egg_effects.x = egg.x;
+      // egg_effects.x = egg.x;
       egg_effects.y = egg.y;
       egg.interactive = true;
       egg.cursor = "pointer";
@@ -99,7 +114,7 @@ export class PhaseMachine {
 
       this.app.stage.addChild(text);
 
-      this.eggStore.setSpines(egg, egg_effects, text);
+      this.eggStore.setStore(egg, egg_effects, text);
 
       return "idle";
     },
@@ -171,10 +186,28 @@ export class PhaseMachine {
       return "win";
     },
     win: async () => {
-      if (this.eggStore.tapCount == this.N) {
+      if (this.eggStore.tapCount > 0) {
         this.N = 0;
         this.eggStore.tapCount = 0;
         this.finances.winHandler();
+        this.eggStore.egg!.interactive = false;
+
+        const winEffect = Spine.from({
+          skeleton: "animation_phoenix_cash-skeleton",
+          atlas: "animation_phoenix_cash-atlas",
+        });
+
+        winEffect.x = this.app!.screen.width / 2;
+
+        this.app!.stage.addChild(winEffect);
+
+        winEffect.state.addAnimation(0, "in", false);
+
+        console.log(winEffect.skeleton.data.animations);
+        setTimeout(() => {
+          const winmodal = new WinModal(this.app!);
+          winmodal.show("69");
+        }, 1450);
       }
       return "idle";
     },
