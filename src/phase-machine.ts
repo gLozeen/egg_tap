@@ -165,7 +165,7 @@ export class PhaseMachine {
       return "win";
     },
     win: async () => {
-      if (eggStore.tapCount > 0) {
+      if (eggStore.tapCount == this.N + 1) {
         this.N = 0;
         eggStore.tapCount = 0;
         this.finances.winHandler();
@@ -187,6 +187,10 @@ export class PhaseMachine {
           const winmodal = new WinModal(this.app!);
           winmodal.show("69");
         }, 1450);
+        setTimeout(() => {
+          eggStore.egg!.interactive = true;
+          eggStore.text!.text = this.finances.totalBet.toLocaleString("en-US");
+        }, 6450);
       }
       return "idle";
     },
