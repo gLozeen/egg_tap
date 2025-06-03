@@ -2,12 +2,12 @@ import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { gsap } from "gsap";
 import { Application, BitmapText, Graphics } from "pixi.js";
 import { eggStore } from "./eggStore";
-import { text } from "stream/consumers";
 import { finances } from "./finances";
 
 export class WinModal {
   box: Graphics;
   background: Graphics;
+  winBox: Spine;
   app: Application;
   constructor(app: Application) {
     this.app = app;
@@ -24,20 +24,20 @@ export class WinModal {
     this.box.x = eggStore.egg!.x - 300;
     this.box.y = eggStore.egg!.y - 160;
 
-    const winBox = Spine.from({
+    this.winBox = Spine.from({
       skeleton: "winbox-skeleton",
       atlas: "winbox-atlas",
     });
-    winBox.x = this.app!.screen.width / 2;
-    winBox.y = this.box.y + this.box.height / 2;
-    winBox.state.timeScale = 0.5;
-    winBox.state.addAnimation(0, "in", false);
-    winBox.zIndex = 8;
+    this.winBox.x = this.app!.screen.width / 2;
+    this.winBox.y = this.box.y + this.box.height / 2;
+    this.winBox.state.timeScale = 0.5;
+    this.winBox.state.addAnimation(0, "in", false);
+    this.winBox.zIndex = 8;
 
     console.log(this.box.width, this.box.x, eggStore.egg!.x);
 
     this.box.visible = false;
-    this.app.stage.addChild(this.box, this.background, winBox);
+    this.app.stage.addChild(this.box, this.background, this.winBox);
   }
 
   set isVisible(isIt: boolean) {
@@ -45,9 +45,10 @@ export class WinModal {
   }
 
   private removeAllChildren() {
-    this.app.stage.removeChildAt(5);
-    this.app.stage.removeChildAt(6);
-    this.app.stage.removeChildAt(7);
+    this.app.stage.removeChild(this.box);
+    this.app.stage.removeChild(this.background);
+    this.app.stage.removeChild(eggStore.egg_effects!);
+    this.app.stage.removeChild(this.winBox);
   }
 
   async show(betAmount: number): Promise<void> {
@@ -105,6 +106,8 @@ export class WinModal {
 
     const closeModal = () => {
       this.background.visible = false;
+
+      console.log(this.app.stage.children);
       gsap.to(textContainer.scale, {
         x: 0.8,
         y: 0.8,
@@ -128,6 +131,9 @@ export class WinModal {
 
     const modalTimeout = setTimeout(() => {
       closeModal();
+      this.background.removeAllListeners("pointerdown");
+      eggStore.egg!.interactive = true;
+      eggStore.text!.text = finances.totalBet.toLocaleString("en-US");
     }, 5000);
 
     this.background.interactive = true;
@@ -135,7 +141,6 @@ export class WinModal {
     this.background.on("pointerdown", () => {
       clearTimeout(modalTimeout);
       closeModal();
-      this.background.removeAllListeners("pointerdown");
       eggStore.egg!.interactive = true;
       eggStore.text!.text = finances.totalBet.toLocaleString("en-US");
     });
