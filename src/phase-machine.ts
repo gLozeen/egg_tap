@@ -10,13 +10,12 @@ import { Phase, PhaseHandler } from "./types";
 import { manifest } from "./assets";
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { eggStore } from "./eggStore";
-import { Finances } from "./finances";
+import { finances } from "./finances";
 import { WinModal } from "./win-modal";
 
 export class PhaseMachine {
   private app?: Application;
   private N: number = 0;
-  private finances: Finances = new Finances();
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
@@ -157,9 +156,9 @@ export class PhaseMachine {
 
         eggStore.tapCount++;
 
-        this.finances.tapHandler();
+        finances.tapHandler();
 
-        eggStore.text.text = this.finances.totalBet.toLocaleString("en-US");
+        eggStore.text.text = finances.totalBet.toLocaleString("en-US");
       }
 
       return "win";
@@ -168,7 +167,7 @@ export class PhaseMachine {
       if (eggStore.tapCount == this.N + 1) {
         this.N = 0;
         eggStore.tapCount = 0;
-        this.finances.winHandler();
+        finances.winHandler();
         eggStore.egg!.interactive = false;
 
         const winEffect = Spine.from({
@@ -185,12 +184,8 @@ export class PhaseMachine {
         console.log(winEffect.skeleton.data.animations);
         setTimeout(() => {
           const winmodal = new WinModal(this.app!);
-          winmodal.show("69");
+          winmodal.show(69);
         }, 1450);
-        setTimeout(() => {
-          eggStore.egg!.interactive = true;
-          eggStore.text!.text = this.finances.totalBet.toLocaleString("en-US");
-        }, 6450);
       }
       return "idle";
     },

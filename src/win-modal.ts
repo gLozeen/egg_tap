@@ -2,6 +2,8 @@ import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { gsap } from "gsap";
 import { Application, BitmapText, Graphics } from "pixi.js";
 import { eggStore } from "./eggStore";
+import { text } from "stream/consumers";
+import { finances } from "./finances";
 
 export class WinModal {
   box: Graphics;
@@ -48,9 +50,9 @@ export class WinModal {
     this.app.stage.removeChildAt(7);
   }
 
-  async show(text: string): Promise<void> {
+  async show(betAmount: number): Promise<void> {
     const textContainer = new BitmapText({
-      text: text,
+      text: 0,
       style: {
         fontFamily: "winbox",
         fontSize: 35,
@@ -60,6 +62,8 @@ export class WinModal {
     textContainer.x = this.box.width / 2;
     textContainer.y = this.box.height / 2;
 
+    let currentText = { val: 0 };
+
     this.box.addChild(textContainer);
 
     gsap.set(this.box, {
@@ -68,6 +72,16 @@ export class WinModal {
     gsap.set(this.background, {
       alpha: 0,
     });
+
+    gsap.to(currentText, {
+      val: betAmount,
+      duration: 1,
+      ease: "power1.out",
+      onUpdate: () => {
+        textContainer.text = Math.floor(currentText.val).toString();
+      },
+    });
+
     gsap.set(textContainer.scale, { x: 0.8, y: 0.8 });
     this.isVisible = true;
 
@@ -122,6 +136,8 @@ export class WinModal {
       clearTimeout(modalTimeout);
       closeModal();
       this.background.removeAllListeners("pointerdown");
+      eggStore.egg!.interactive = true;
+      eggStore.text!.text = finances.totalBet.toLocaleString("en-US");
     });
   }
 }

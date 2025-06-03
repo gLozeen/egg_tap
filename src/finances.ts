@@ -16,3 +16,4 @@ export class Finances {
     this.totalBet = 0;
   }
 }
+export const finances = new Finances();
