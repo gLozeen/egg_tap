@@ -12,6 +12,7 @@ import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { eggStore } from "./eggStore";
 import { finances } from "./finances";
 import { WinModal } from "./win-modal";
+import { setupUI } from "./utils";
 
 export class PhaseMachine {
   private app?: Application;
@@ -31,11 +32,17 @@ export class PhaseMachine {
         antialias: true,
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
+
+      setupUI(this.app);
+
       const background = new Sprite(Texture.from("maingame_bg"));
       background.anchor.set(0.5);
       background.x = this.app.screen.width / 2;
       background.y = this.app.screen.height / 2;
       this.app.stage.addChild(background);
+
+      document.getElementById("balanceAmount")!.innerText =
+        finances.balance.toString();
 
       //@ts-ignore
       globalThis.__PIXI_APP__ = this.app;
@@ -89,7 +96,7 @@ export class PhaseMachine {
       text.anchor.set(0.5);
 
       text.x = egg.x;
-      text.y = 800;
+      text.y = 200;
 
       this.app.stage.addChild(egg);
 
@@ -164,7 +171,7 @@ export class PhaseMachine {
       return "win";
     },
     win: async () => {
-      if (eggStore.tapCount == this.N + 1) {
+      if (eggStore.tapCount == 10) {
         this.N = 0;
         eggStore.tapCount = 0;
         finances.winHandler();
