@@ -12,7 +12,7 @@ import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { globalStore } from "./globalStore";
 import { finances } from "./finances";
 import { WinModal } from "./win-modal";
-import { setupUI } from "./utils";
+import { setupUI } from "./ui";
 
 export class PhaseMachine {
   private app?: Application;
@@ -33,7 +33,7 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
-      setupUI(this.app);
+      setupUI(this.app, "you need to tap an egg many times to win!");
 
       const background = new Sprite(Texture.from("maingame_bg"));
       background.anchor.set(0.5);
