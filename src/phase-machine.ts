@@ -9,7 +9,7 @@ import {
 import { Phase, PhaseHandler } from "./types";
 import { manifest } from "./assets";
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
-import { eggStore } from "./eggStore";
+import { globalStore } from "./globalStore";
 import { finances } from "./finances";
 import { WinModal } from "./win-modal";
 import { setupUI } from "./utils";
@@ -74,14 +74,10 @@ export class PhaseMachine {
         atlas: "egg_end_effect-atlas",
         scale: 1.4,
       });
+
       const egg_way = Spine.from({
         skeleton: "egg_way-skeleton",
         atlas: "egg_way-atlas",
-        scale: 1,
-      });
-      const thunderbolt = Spine.from({
-        skeleton: "thunderbolt-skeleton",
-        atlas: "thunderbolt-atlas",
         scale: 1,
       });
 
@@ -104,7 +100,7 @@ export class PhaseMachine {
 
       this.app.stage.addChild(text);
 
-      eggStore.setStore(egg, egg_effects, text);
+      globalStore.setStore(egg, egg_effects, text);
 
       return "idle";
     },
@@ -113,69 +109,69 @@ export class PhaseMachine {
       console.log(this.N);
 
       await new Promise<void>((resolve) => {
-        eggStore.egg?.on("pointerdown", () => {
-          eggStore.egg?.removeListener("pointerdown");
+        globalStore.egg?.on("pointerdown", () => {
+          globalStore.egg?.removeListener("pointerdown");
           resolve();
         });
       });
       return "tap";
     },
     tap: async () => {
-      let isSuper = eggStore.tapCount >= 60 ? true : false;
-      if (eggStore.egg && eggStore.egg_effects && eggStore.text) {
+      let isSuper = globalStore.tapCount >= 60 ? true : false;
+      if (globalStore.egg && globalStore.egg_effects && globalStore.text) {
         if (
-          eggStore.egg.state.getCurrent(0)!.animationLast + 0.8 <
-          eggStore.egg.state.getCurrent(0)!.animationEnd
+          globalStore.egg.state.getCurrent(0)!.animationLast + 0.8 <
+          globalStore.egg.state.getCurrent(0)!.animationEnd
         ) {
-          eggStore.egg.state.timeScale = 3;
+          globalStore.egg.state.timeScale = 3;
         } else {
-          eggStore.egg.state.timeScale = 2;
+          globalStore.egg.state.timeScale = 2;
         }
 
-        eggStore.egg.state.setAnimation(
+        globalStore.egg.state.setAnimation(
           0,
           isSuper
-            ? eggStore.side == 0
+            ? globalStore.side == 0
               ? "two_step_left"
               : "two_step_right"
-            : eggStore.side == 0
+            : globalStore.side == 0
             ? "step_left"
             : "step_right",
           false
         );
 
         if (
-          eggStore.egg_effects.state.getCurrent(0)?.animationLast !=
-          eggStore.egg_effects.state.getCurrent(0)!.animationEnd
+          globalStore.egg_effects.state.getCurrent(0)?.animationLast !=
+          globalStore.egg_effects.state.getCurrent(0)!.animationEnd
         ) {
-          eggStore.egg_effects.state.timeScale = 3;
+          globalStore.egg_effects.state.timeScale = 3;
         } else {
-          eggStore.egg_effects.state.timeScale = 1.5;
+          globalStore.egg_effects.state.timeScale = 1.5;
         }
-        if (eggStore.tapCount >= 30)
-          eggStore.egg_effects.state.setAnimation(
+        if (globalStore.tapCount >= 30)
+          globalStore.egg_effects.state.setAnimation(
             0,
-            eggStore.side == 0 ? "two_step_left" : "two_step_right",
+            globalStore.side == 0 ? "two_step_left" : "two_step_right",
             false
           );
 
-        eggStore.side = eggStore.side == 0 ? 1 : 0;
+        globalStore.side = globalStore.side == 0 ? 1 : 0;
 
-        eggStore.tapCount++;
+        globalStore.tapCount++;
 
         finances.tapHandler();
 
-        eggStore.text.text = finances.totalBet.toLocaleString("en-US");
+        globalStore.text.text = finances.totalBet.toLocaleString("en-US");
       }
 
       return "win";
     },
     win: async () => {
-      if (eggStore.tapCount == 10) {
+      if (globalStore.tapCount == 10) {
         this.N = 0;
-        eggStore.tapCount = 0;
+        globalStore.tapCount = 0;
         finances.winHandler();
-        eggStore.egg!.interactive = false;
+        globalStore.egg!.interactive = false;
 
         const winEffect = Spine.from({
           skeleton: "animation_phoenix_cash-skeleton",

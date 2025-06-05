@@ -1,7 +1,7 @@
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { gsap } from "gsap";
 import { Application, BitmapText, Graphics } from "pixi.js";
-import { eggStore } from "./eggStore";
+import { globalStore } from "./globalStore";
 import { finances } from "./finances";
 
 export class WinModal {
@@ -21,8 +21,8 @@ export class WinModal {
     this.box = new Graphics();
     this.box.roundRect(0, 0, 600, 300, 20).fill(0x808080);
     this.box.zIndex = 9;
-    this.box.x = eggStore.egg!.x - 300;
-    this.box.y = eggStore.egg!.y - 160;
+    this.box.x = globalStore.egg!.x - 300;
+    this.box.y = globalStore.egg!.y - 160;
 
     this.winBox = Spine.from({
       skeleton: "winbox-skeleton",
@@ -34,7 +34,7 @@ export class WinModal {
     this.winBox.state.addAnimation(0, "in", false);
     this.winBox.zIndex = 8;
 
-    console.log(this.box.width, this.box.x, eggStore.egg!.x);
+    console.log(this.box.width, this.box.x, globalStore.egg!.x);
 
     this.box.visible = false;
     this.app.stage.addChild(this.box, this.background, this.winBox);
@@ -47,7 +47,7 @@ export class WinModal {
   private removeAllChildren() {
     this.app.stage.removeChild(this.box);
     this.app.stage.removeChild(this.background);
-    this.app.stage.removeChild(eggStore.egg_effects!);
+    this.app.stage.removeChild(globalStore.egg_effects!);
     this.app.stage.removeChild(this.winBox);
   }
 
@@ -132,8 +132,8 @@ export class WinModal {
     const modalTimeout = setTimeout(() => {
       closeModal();
       this.background.removeAllListeners("pointerdown");
-      eggStore.egg!.interactive = true;
-      eggStore.text!.text = finances.totalBet.toLocaleString("en-US");
+      globalStore.egg!.interactive = true;
+      globalStore.text!.text = finances.totalBet.toLocaleString("en-US");
     }, 5000);
 
     this.background.interactive = true;
@@ -141,8 +141,8 @@ export class WinModal {
     this.background.on("pointerdown", () => {
       clearTimeout(modalTimeout);
       closeModal();
-      eggStore.egg!.interactive = true;
-      eggStore.text!.text = finances.totalBet.toLocaleString("en-US");
+      globalStore.egg!.interactive = true;
+      globalStore.text!.text = finances.totalBet.toLocaleString("en-US");
     });
   }
 }
