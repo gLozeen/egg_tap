@@ -1,3 +1,5 @@
+import { ui_bundle } from "./ui";
+
 export const manifest = {
   bundles: [
     {
@@ -83,5 +85,6 @@ export const manifest = {
         },
       ],
     },
+    ui_bundle,
   ],
 };

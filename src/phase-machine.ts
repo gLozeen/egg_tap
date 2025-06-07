@@ -12,7 +12,7 @@ import { Spine } from "@esotericsoftware/spine-pixi-v8";
 import { globalStore } from "./globalStore";
 import { finances } from "./finances";
 import { WinModal } from "./win-modal";
-import { setupUI } from "./ui";
+import { eventBus, EVENTS } from "./ui";
 
 export class PhaseMachine {
   private app?: Application;
@@ -20,7 +20,7 @@ export class PhaseMachine {
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
-      await Assets.loadBundle(["animations", "fonts", "images"]);
+      await Assets.loadBundle(["animations", "fonts", "images", "ui"]);
       return "init";
     },
     init: async () => {
@@ -33,9 +33,31 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
-      setupUI(this.app, "you need to tap an egg many times to win!");
+      const backgroundMusic = new Audio("sounds/Ph_main_game_ambient_1.wav");
+      backgroundMusic.loop = true;
+      document.addEventListener("click", () => backgroundMusic.play());
+
+      eventBus.emit(EVENTS.UI_INIT, {
+        app: this.app,
+        gameInfo: "you need to tap an egg many times to win!",
+        settingOptions: [
+          {
+            type: "check",
+            label: "TestChecking",
+            eventName: "checkbox_test",
+            audio: backgroundMusic,
+          },
+          {
+            type: "check",
+            label: "TestChecking2",
+            eventName: "checkbox_test2",
+            audio: backgroundMusic,
+          },
+        ],
+      });
 
       const background = new Sprite(Texture.from("maingame_bg"));
+
       background.anchor.set(0.5);
       background.x = this.app.screen.width / 2;
       background.y = this.app.screen.height / 2;
