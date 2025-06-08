@@ -120,10 +120,6 @@ const setSettings = (
 ) => {
   const gap = 20;
   const padding = 150;
-  const height =
-    (container.height - padding * 2 - gap * (settingOptions.length - 1)) /
-    settingOptions.length;
-  const width = container.width - padding * 2;
 
   let currentHeight = padding;
   settingOptions.map((option: settingOptions) => {
@@ -168,6 +164,7 @@ const setSettings = (
 
 eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
   console.log(options.app.screen.width);
+  let currentlyOpened: string;
 
   document.getElementById("uiContainer")!.style.width =
     options.app.screen.width - options.app.screen.width * 0.02 + "px";
@@ -192,85 +189,113 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
   );
 
   eventBus.on(EVENTS.info, (message: HTMLElement) => {
-    const found = find(options.app.stage, "info background");
+    const background = new Graphics();
+    background
+      .rect(0, 0, options.app.screen.width, options.app.screen.height)
+      .fill({ color: 0x828282, alpha: 1 });
+    background.eventMode = "static";
+    background.alpha = 0;
+
+    const textContainer = new BitmapText({
+      text: options.gameInfo,
+      style: {
+        fontFamily: "Arial",
+        fontSize: 35,
+      },
+    });
+    textContainer.x = background.width / 2;
+    textContainer.y = background.height / 2;
+    textContainer.anchor.set(0.5);
+    textContainer.label = "info main_text";
+    const labelContainer = new BitmapText({
+      text: "Informations",
+      style: {
+        fontFamily: "Arial",
+        fontSize: 80,
+      },
+    });
+    labelContainer.x = background.width / 2;
+    labelContainer.y = 100;
+    labelContainer.anchor.set(0.5);
+
+    background.label = "background";
+    background.addChild(textContainer);
+    background.addChild(labelContainer);
+
+    const found = find(options.app.stage, "background");
+    console.log(currentlyOpened, background);
     if (found) {
       gsap.to(found, {
         alpha: 0,
-        duration: 0.5,
+        duration: currentlyOpened === EVENTS.info ? 0.5 : 0.3,
         ease: "power1.in",
         onComplete: () => {
+          if (currentlyOpened !== EVENTS.info) {
+            options.app.stage.addChild(background);
+            gsap.to(background, {
+              alpha: 1,
+              duration: 0.3,
+              ease: "power1.out",
+            });
+            currentlyOpened = EVENTS.info;
+          }
+
           options.app.stage.removeChild(found);
         },
       });
     } else {
-      const background = new Graphics();
-      background
-        .rect(0, 0, options.app.screen.width, options.app.screen.height)
-        .fill({ color: 0x828282, alpha: 1 });
-      background.eventMode = "static";
-      background.alpha = 0;
-
-      const textContainer = new BitmapText({
-        text: options.gameInfo,
-        style: {
-          fontFamily: "Arial",
-          fontSize: 35,
-        },
-      });
-      textContainer.x = background.width / 2;
-      textContainer.y = background.height / 2;
-      textContainer.anchor.set(0.5);
-      textContainer.label = "info main_text";
-      const labelContainer = new BitmapText({
-        text: "Informations",
-        style: {
-          fontFamily: "Arial",
-          fontSize: 80,
-        },
-      });
-      labelContainer.x = background.width / 2;
-      labelContainer.y = 100;
-      labelContainer.anchor.set(0.5);
-
-      background.label = "info background";
-      background.addChild(textContainer);
-      background.addChild(labelContainer);
       options.app.stage.addChild(background);
       gsap.to(background, { alpha: 1, duration: 0.5, ease: "power1.out" });
+      currentlyOpened = EVENTS.info;
     }
   });
 
   eventBus.on(EVENTS.settings, (message: HTMLElement) => {
-    const found = find(options.app.stage, "setting background");
+    const found = find(options.app.stage, "background");
+    const background = new Graphics();
+    background
+      .rect(0, 0, options.app.screen.width, options.app.screen.height)
+      .fill({ color: 0x828282, alpha: 1 });
+    background.eventMode = "static";
+    background.alpha = 0;
+    background.label = "background";
+    const labelContainer = new BitmapText({
+      text: "Settings",
+      style: {
+        fontFamily: "Arial",
+        fontSize: 80,
+      },
+    });
+    labelContainer.x = background.width / 2;
+    labelContainer.y = 100;
+    labelContainer.anchor.set(0.5);
+    background.addChild(labelContainer);
+
     if (found) {
       gsap.to(found, {
         alpha: 0,
-        duration: 0.5,
+        duration: currentlyOpened === EVENTS.settings ? 0.5 : 0.3,
         ease: "power1.in",
         onComplete: () => {
+          if (currentlyOpened !== EVENTS.settings) {
+            options.app.stage.addChild(background);
+
+            setSettings(
+              background,
+              options.settingOptions,
+              labelContainer.x - labelContainer.width / 2
+            );
+            gsap.to(background, {
+              alpha: 1,
+              duration: 0.3,
+              ease: "power1.out",
+            });
+            currentlyOpened = EVENTS.settings;
+          }
           options.app.stage.removeChild(found);
         },
       });
     } else {
-      const background = new Graphics();
-      background
-        .rect(0, 0, options.app.screen.width, options.app.screen.height)
-        .fill({ color: 0x828282, alpha: 1 });
-      background.eventMode = "static";
-      background.alpha = 0;
-      background.label = "setting background";
-      const labelContainer = new BitmapText({
-        text: "Settings",
-        style: {
-          fontFamily: "Arial",
-          fontSize: 80,
-        },
-      });
-      labelContainer.x = background.width / 2;
-      labelContainer.y = 100;
-      labelContainer.anchor.set(0.5);
-
-      background.addChild(labelContainer);
       options.app.stage.addChild(background);
 
       setSettings(
@@ -283,6 +308,8 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
         duration: 0.5,
         ease: "power1.out",
       });
+
+      currentlyOpened = EVENTS.settings;
     }
   });
 
