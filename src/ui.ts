@@ -9,9 +9,9 @@ import {
   Sprite,
   Texture,
 } from "pixi.js";
-import { c } from "vite/dist/node/moduleRunnerTransport.d-DJ_mE5sf";
+import { CheckBox, SliderContainer } from "./ui-components";
 
-function find(container: Container, toFind: string) {
+export function find(container: Container, toFind: string) {
   return container.children.find((child) => child.label == toFind);
 }
 
@@ -67,7 +67,7 @@ type settingOptions = {
   type: "check" | "slider";
   label: string;
   eventName: string;
-  audio: HTMLAudioElement;
+  audio?: HTMLAudioElement;
 };
 
 type setupUiOptions = {
@@ -125,66 +125,41 @@ const setSettings = (
     settingOptions.length;
   const width = container.width - padding * 2;
 
-  let currentHeight = 0;
+  let currentHeight = padding;
   settingOptions.map((option: settingOptions) => {
-    const element = new Container();
-    element.label = option.type + "_" + option.label;
-
     if (option.type == "check") {
-      const checkBack = new Sprite(Texture.from("check_box"));
-      element.interactive = true;
-
-      element.on("pointerenter", () => {
-        checkBack.texture = Texture.from("check_box_h");
+      const element = new CheckBox({
+        label: option.label,
+        eventName: option.eventName,
+        textures: {
+          bg: "check-box",
+          bg_h: "check-box-h",
+          checkIcon: "check",
+        },
       });
-      element.on("pointerleave", () => {
-        checkBack.texture = Texture.from("check_box");
-      });
-      element.on("pointerdown", () => {
-        const found = find(checkBack, "check icon");
-        console.log(found);
-        if (found) {
-          gsap.to(found, {
-            alpha: 0,
-            duration: 0.3,
-            ease: "power1.out",
-            onComplete: () => {
-              checkBack.removeChild(found);
-            },
-          });
-        } else {
-          const checkIcon = new Sprite(Texture.from("check"));
-          checkIcon.label = "check icon";
-          checkIcon.alpha = 0;
-          checkIcon.width = checkBack.width - 15;
-          checkIcon.height = checkBack.height - 15;
-          checkIcon.x = checkBack.width / 2 - checkIcon.width / 2;
-          checkIcon.anchor.set(0, 0.5);
-
-          gsap.to(checkIcon, { alpha: 1, duration: 0.3, ease: "power1.in" });
-          checkBack.addChild(checkIcon);
-          eventBus.emit(option.eventName);
-        }
-      });
-      const label = new BitmapText({
-        text: option.label,
-        style: { fontFamily: "Arial", fontSize: 35 },
-      });
-      label.x = checkBack.x + 50;
-      label.y = checkBack.y;
-
-      element.addChild(checkBack, label);
-
-      label.anchor.set(0, 0.5);
-      checkBack.anchor.set(0, 0.5);
-
       element.x = mainX;
-      element.y = padding + gap + currentHeight;
-      element.alpha = 0;
-      gsap.to(element, { alpha: 1, duration: 0.5, ease: "power1.out" });
-
+      element.y = currentHeight + gap;
       container.addChild(element);
       currentHeight += element.height + gap;
+    }
+    if (option.type == "slider") {
+      const slider = new SliderContainer(option.label, {
+        container: container,
+        eventName: option.eventName,
+        width: 400,
+        textures: {
+          track: "bar_bg",
+          fill: "bar_fill",
+          thumb: "bar_cap",
+          thumbHover: "bar_cap_h",
+        },
+      });
+
+      slider.x = mainX;
+      slider.y = currentHeight + gap;
+
+      container.addChild(slider);
+      currentHeight += slider.height + gap;
     }
   });
 };
@@ -215,9 +190,7 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
   );
 
   eventBus.on(EVENTS.info, (message: HTMLElement) => {
-    const found = options.app.stage.children.find(
-      (child) => child.label == "info background"
-    );
+    const found = find(options.app.stage, "info background");
     if (found) {
       gsap.to(found, {
         alpha: 0,
@@ -266,9 +239,7 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
   });
 
   eventBus.on(EVENTS.settings, (message: HTMLElement) => {
-    const found = options.app.stage.children.find(
-      (child) => child.label == "setting background"
-    );
+    const found = find(options.app.stage, "setting background");
     if (found) {
       gsap.to(found, {
         alpha: 0,

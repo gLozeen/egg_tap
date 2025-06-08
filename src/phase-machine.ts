@@ -48,9 +48,9 @@ export class PhaseMachine {
             audio: backgroundMusic,
           },
           {
-            type: "check",
+            type: "slider",
             label: "TestChecking2",
-            eventName: "checkbox_test2",
+            eventName: "slider_check",
             audio: backgroundMusic,
           },
         ],
