@@ -20,12 +20,15 @@ interface CheckBoxOptions {
   label: string;
   eventName: string;
   textures: CheckboxTextures;
+  isChecked: boolean;
 }
 
 export class CheckBox extends Container {
   private checkBack: Sprite;
   private eventName: string;
   private labelText: string;
+  private isChecked: boolean;
+
   constructor(options: CheckBoxOptions) {
     super();
     this.checkBack = new Sprite(Texture.from("check_box"));
@@ -33,7 +36,22 @@ export class CheckBox extends Container {
     this.labelText = options.label;
     this.label = "check_" + options.eventName;
 
+    this.isChecked = options.isChecked;
+
     this.interactive = true;
+
+    const checkIcon = new Sprite(Texture.from("check"));
+    checkIcon.label = "check icon";
+    checkIcon.alpha = 0;
+    checkIcon.width = this.checkBack.width - 15;
+    checkIcon.height = this.checkBack.height - 15;
+    checkIcon.x = this.checkBack.width / 2 - checkIcon.width / 2;
+    checkIcon.anchor.set(0, 0.5);
+
+    if (this.isChecked) {
+      checkIcon.alpha = 1;
+      this.checkBack.addChild(checkIcon);
+    }
 
     this.on("pointerenter", () => {
       this.checkBack.texture = Texture.from("check_box_h");
@@ -42,29 +60,22 @@ export class CheckBox extends Container {
       this.checkBack.texture = Texture.from("check_box");
     });
     this.on("pointerdown", () => {
-      const found = find(this.checkBack, "check icon");
-      console.log(found);
-      if (found) {
-        gsap.to(found, {
+      if (this.isChecked) {
+        gsap.to(checkIcon, {
           alpha: 0,
           duration: 0.3,
           ease: "power1.out",
           onComplete: () => {
-            this.checkBack.removeChild(found);
+            this.checkBack.removeChild(checkIcon);
+            eventBus.emit(this.eventName);
           },
         });
+        this.isChecked = false;
       } else {
-        const checkIcon = new Sprite(Texture.from("check"));
-        checkIcon.label = "check icon";
-        checkIcon.alpha = 0;
-        checkIcon.width = this.checkBack.width - 15;
-        checkIcon.height = this.checkBack.height - 15;
-        checkIcon.x = this.checkBack.width / 2 - checkIcon.width / 2;
-        checkIcon.anchor.set(0, 0.5);
-
         gsap.to(checkIcon, { alpha: 1, duration: 0.3, ease: "power1.in" });
         this.checkBack.addChild(checkIcon);
         eventBus.emit(this.eventName);
+        this.isChecked = true;
       }
     });
     const label = new BitmapText({
@@ -95,6 +106,7 @@ interface SliderOptions {
   width: number;
   textures: SliderTextures;
   container: Container;
+  currentValue: number;
 }
 
 class Slider extends Container {
@@ -110,6 +122,7 @@ class Slider extends Container {
   private dragging = false;
   private sliderWidth: number;
   private container: Container;
+  private currentValue: number;
 
   constructor(options: SliderOptions) {
     super();
@@ -118,6 +131,8 @@ class Slider extends Container {
     this.eventName = options.eventName;
 
     this.label = "slider_" + this.eventName;
+
+    this.currentValue = options.currentValue;
 
     this.sliderWidth = options.width;
 
@@ -158,6 +173,9 @@ class Slider extends Container {
     this.thumb.interactive = true;
     this.thumb.cursor = "pointer";
     this.thumb.zIndex = 3;
+
+    this.thumb.x = this.sliderWidth * this.currentValue;
+    this.fillRect.scale.x = this.thumb.x;
 
     this.thumb
       .on("pointerover", () => {
@@ -205,7 +223,7 @@ class Slider extends Container {
 
     this.fillRect.scale.x = this.thumb.x;
 
-    eventBus.emit(this.eventName, { message: this.thumb.x / this.sliderWidth });
+    eventBus.emit(this.eventName, { volume: this.thumb.x / this.sliderWidth });
   }
 }
 

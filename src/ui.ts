@@ -131,6 +131,7 @@ const setSettings = (
       const element = new CheckBox({
         label: option.label,
         eventName: option.eventName,
+        isChecked: true,
         textures: {
           bg: "check-box",
           bg_h: "check-box-h",
@@ -146,6 +147,7 @@ const setSettings = (
       const slider = new SliderContainer(option.label, {
         container: container,
         eventName: option.eventName,
+        currentValue: 1,
         width: 400,
         textures: {
           track: "bar_bg",
