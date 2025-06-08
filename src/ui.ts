@@ -177,8 +177,11 @@ const setSettings = (
 
       label.anchor.set(0, 0.5);
       checkBack.anchor.set(0, 0.5);
+
       element.x = mainX;
       element.y = padding + gap + currentHeight;
+      element.alpha = 0;
+      gsap.to(element, { alpha: 1, duration: 0.5, ease: "power1.out" });
 
       container.addChild(element);
       currentHeight += element.height + gap;
@@ -296,16 +299,16 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
 
       background.addChild(labelContainer);
       options.app.stage.addChild(background);
+
+      setSettings(
+        background,
+        options.settingOptions,
+        labelContainer.x - labelContainer.width / 2
+      );
       gsap.to(background, {
         alpha: 1,
         duration: 0.5,
         ease: "power1.out",
-        onComplete: () =>
-          setSettings(
-            background,
-            options.settingOptions,
-            labelContainer.x - labelContainer.width / 2
-          ),
       });
     }
   });

@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { Application, BitmapText, Graphics } from "pixi.js";
 import { globalStore } from "./globalStore";
 import { finances } from "./finances";
+import { eventBus, EVENTS } from "./ui";
 
 export class WinModal {
   box: Graphics;
@@ -59,6 +60,7 @@ export class WinModal {
         fontSize: 35,
       },
     });
+
     textContainer.anchor.set(0.5);
     textContainer.x = this.box.width / 2;
     textContainer.y = this.box.height / 2;
@@ -85,6 +87,12 @@ export class WinModal {
 
     gsap.set(textContainer.scale, { x: 0.8, y: 0.8 });
     this.isVisible = true;
+
+    eventBus.emit(EVENTS.backgroundActive, {
+      alpha: 0.5,
+      duration: 0.5,
+      ease: "power1.in",
+    });
 
     gsap.to(textContainer.scale, {
       x: 1,
@@ -119,6 +127,11 @@ export class WinModal {
         duration: 0.5,
         ease: "power1.in",
         onComplete: () => {
+          eventBus.emit(EVENTS.backgroundInactive, {
+            alpha: 1,
+            duration: 0.3,
+            ease: "power1.in",
+          });
           this.removeAllChildren();
         },
       });
