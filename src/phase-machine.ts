@@ -42,18 +42,23 @@ export class PhaseMachine {
         gameInfo: "you need to tap an egg many times to win!",
         settingOptions: [
           {
-            type: "check",
-            label: "TestChecking",
-            eventName: "checkbox_test",
-            audio: backgroundMusic,
-          },
-          {
             type: "slider",
-            label: "TestChecking2",
-            eventName: "slider_check",
-            audio: backgroundMusic,
+            label: "Volume",
+            eventName: "volume_change",
           },
         ],
+      });
+      let musicVolume = backgroundMusic.volume;
+      eventBus.on("music_off_on", () => {
+        if (backgroundMusic.volume !== 0) {
+          musicVolume = backgroundMusic.volume;
+          backgroundMusic.volume = 0;
+        } else {
+          backgroundMusic.volume = musicVolume;
+        }
+      });
+      eventBus.on("volume_change", (message) => {
+        backgroundMusic.volume = message.volume;
       });
 
       const background = new Sprite(Texture.from("maingame_bg"));
