@@ -17,6 +17,7 @@ import { eventBus, EVENTS } from "./ui";
 export class PhaseMachine {
   private app?: Application;
   private N: number = 0;
+  private autoplayActive: boolean = false;
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
@@ -59,6 +60,16 @@ export class PhaseMachine {
       });
       eventBus.on("volume_change", (message) => {
         backgroundMusic.volume = message.volume;
+      });
+
+      eventBus.on(EVENTS.autoplay, () => {
+        this.autoplayActive = this.autoplayActive ? false : true;
+        this.execute("idle");
+      });
+
+      eventBus.on(EVENTS.backgroundInactive, () => {
+        this.autoplayActive = true;
+        this.execute("idle");
       });
 
       const background = new Sprite(Texture.from("maingame_bg"));
@@ -133,6 +144,13 @@ export class PhaseMachine {
     },
     idle: async () => {
       if (this.N == 0) this.N = Math.floor(Math.random() * (85 - 5) + 5);
+
+      if (this.autoplayActive) {
+        setTimeout(() => {
+          this.execute("tap");
+        }, 100);
+      }
+
       console.log(this.N);
 
       await new Promise<void>((resolve) => {
@@ -194,7 +212,8 @@ export class PhaseMachine {
       return "win";
     },
     win: async () => {
-      if (globalStore.tapCount == 10) {
+      if (globalStore.tapCount == this.N) {
+        this.autoplayActive = false;
         this.N = 0;
         globalStore.tapCount = 0;
         finances.winHandler();
