@@ -1,11 +1,4 @@
-import {
-  Application,
-  Assets,
-  BitmapFont,
-  BitmapText,
-  Sprite,
-  Texture,
-} from "pixi.js";
+import { Application, Assets, BitmapText, Sprite, Texture } from "pixi.js";
 import { Phase, PhaseHandler } from "./types";
 import { manifest } from "./assets";
 import { Spine } from "@esotericsoftware/spine-pixi-v8";
@@ -13,6 +6,26 @@ import { globalStore } from "./globalStore";
 import { finances } from "./finances";
 import { WinModal } from "./win-modal";
 import { eventBus, EVENTS } from "./ui";
+import { IReactionDisposer, makeAutoObservable, reaction } from "mobx";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function once<T>(
+  observableGetter: () => T,
+  effect: (newValue: T, oldValue: T | undefined) => void,
+  options?: { fireImmediately?: boolean }
+): IReactionDisposer {
+  let disposer: IReactionDisposer;
+  disposer = reaction(
+    observableGetter,
+    (newValue, oldValue) => {
+      effect(newValue, oldValue);
+      disposer(); // Dispose after first run
+    },
+    options
+  );
+  return disposer;
+}
 
 export class PhaseMachine {
   private app?: Application;
@@ -63,13 +76,11 @@ export class PhaseMachine {
       });
 
       eventBus.on(EVENTS.autoplay, () => {
-        this.autoplayActive = this.autoplayActive ? false : true;
-        this.execute("idle");
+        this.setAutoplayActive(this.autoplayActive ? false : true);
       });
 
       eventBus.on(EVENTS.backgroundInactive, () => {
-        this.autoplayActive = true;
-        this.execute("idle");
+        this.setAutoplayActive(true);
       });
 
       const background = new Sprite(Texture.from("maingame_bg"));
@@ -143,23 +154,32 @@ export class PhaseMachine {
       return "idle";
     },
     idle: async () => {
-      if (this.N == 0) this.N = Math.floor(Math.random() * (85 - 5) + 5);
+      return new Promise<string>(async (resolve) => {
+        if (this.N == 0) this.N = Math.floor(Math.random() * (85 - 5) + 5);
 
-      if (this.autoplayActive) {
-        setTimeout(() => {
-          this.execute("tap");
-        }, 100);
-      }
+        const disposer = once(
+          () => this.autoplayActive,
+          () => resolve("tap")
+        );
 
-      console.log(this.N);
+        console.log(globalStore.egg?.listeners("pointerdown"));
 
-      await new Promise<void>((resolve) => {
-        globalStore.egg?.on("pointerdown", () => {
-          globalStore.egg?.removeListener("pointerdown");
-          resolve();
-        });
+        if (this.autoplayActive) {
+          await sleep(100);
+        } else {
+          await new Promise<void>((resolve) => {
+            globalStore.egg?.on("pointerdown", () => {
+              console.log(globalStore.egg?.listeners("pointerdown"));
+              globalStore.egg?.removeListener("pointerdown");
+              resolve();
+            });
+          });
+        }
+
+        disposer();
+
+        resolve("tap");
       });
-      return "tap";
     },
     tap: async () => {
       let isSuper = globalStore.tapCount >= 60 ? true : false;
@@ -241,6 +261,8 @@ export class PhaseMachine {
   } as const;
 
   constructor() {
+    makeAutoObservable(this);
+
     this.execute("load");
   }
 
@@ -249,5 +271,9 @@ export class PhaseMachine {
     console.group(`Phase {${phase}}`);
     const nextPhase: Phase = await this.phases[phase]();
     this.execute(nextPhase);
+  }
+
+  setAutoplayActive(value: boolean) {
+    this.autoplayActive = value;
   }
 }
