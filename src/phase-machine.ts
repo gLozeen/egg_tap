@@ -49,7 +49,13 @@ export class PhaseMachine {
 
       const backgroundMusic = new Audio("sounds/Ph_main_game_ambient_1.wav");
       backgroundMusic.loop = true;
-      document.addEventListener("click", () => backgroundMusic.play());
+      document.addEventListener(
+        "click",
+        () => {
+          backgroundMusic.play();
+        },
+        { once: true }
+      );
 
       eventBus.emit(EVENTS.UI_INIT, {
         app: this.app,
@@ -58,21 +64,23 @@ export class PhaseMachine {
           {
             type: "slider",
             label: "Volume",
+            value: parseFloat(window.localStorage.getItem("musicVolume")!),
             eventName: "volume_change",
           },
         ],
       });
-      let musicVolume = backgroundMusic.volume;
-      eventBus.on("music_off_on", () => {
-        if (backgroundMusic.volume !== 0) {
-          musicVolume = backgroundMusic.volume;
-          backgroundMusic.volume = 0;
-        } else {
-          backgroundMusic.volume = musicVolume;
-        }
-      });
+      try {
+        backgroundMusic.volume = parseFloat(
+          window.localStorage.getItem("musicVolume")!
+        );
+      } catch (err: any) {
+        console.log(err);
+      }
+
       eventBus.on("volume_change", (message) => {
         backgroundMusic.volume = message.volume;
+        this.setMusicVolume(backgroundMusic.volume);
+        console.log(window.localStorage.getItem("musicVolume"));
       });
 
       eventBus.on(EVENTS.autoplay, () => {
@@ -275,5 +283,12 @@ export class PhaseMachine {
 
   setAutoplayActive(value: boolean) {
     this.autoplayActive = value;
+  }
+  setMusicVolume(value: number) {
+    try {
+      window.localStorage.setItem("musicVolume", value.toString());
+    } catch (err: any) {
+      console.log(err);
+    }
   }
 }

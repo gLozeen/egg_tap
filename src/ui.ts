@@ -67,7 +67,7 @@ type settingOptions = {
   type: "check" | "slider";
   label: string;
   eventName: string;
-  audio?: HTMLAudioElement;
+  value?: number | boolean;
 };
 
 type setupUiOptions = {
@@ -140,10 +140,13 @@ const setSettings = (
       currentHeight += element.height + gap;
     }
     if (option.type == "slider") {
+      const isNumber = typeof option.value!.valueOf() == "number";
+      console.log(option.value, isNumber);
       const slider = new SliderContainer(option.label, {
         container: container,
         eventName: option.eventName,
-        currentValue: 1,
+        //@ts-ignore
+        currentValue: isNumber ? option.value!.valueOf() : 1,
         width: 400,
         textures: {
           track: "bar_bg",

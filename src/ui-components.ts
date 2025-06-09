@@ -175,6 +175,7 @@ class Slider extends Container {
     this.thumb.zIndex = 3;
 
     this.thumb.x = this.sliderWidth * this.currentValue;
+    console.log("SLIDER SEX", this.currentValue);
     this.fillRect.scale.x = this.thumb.x;
 
     this.thumb
