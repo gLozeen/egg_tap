@@ -82,16 +82,15 @@ export class PhaseMachine {
         this.setMusicVolume(backgroundMusic.volume);
       });
 
+      let wasActive = false;
+
       eventBus.on(EVENTS.autoplay, () => {
         this.setAutoplayActive(this.autoplayActive ? false : true);
-      });
-
-      eventBus.on(EVENTS.backgroundActive, () => {
-        this.setAutoplayActive(false);
+        wasActive = true;
       });
 
       eventBus.on(EVENTS.backgroundInactive, () => {
-        this.setAutoplayActive(true);
+        if (wasActive) this.setAutoplayActive(true);
       });
 
       const background = new Sprite(Texture.from("maingame_bg"));
@@ -246,8 +245,16 @@ export class PhaseMachine {
       if (globalStore.tapCount == this.N) {
         this.N = 0;
         globalStore.tapCount = 0;
-        finances.winHandler();
+        const win = finances.winHandler();
         globalStore.egg!.interactive = false;
+        console.log(win);
+        this.setAutoplayActive(false);
+
+        eventBus.emit(EVENTS.backgroundActive, {
+          alpha: 0.5,
+          duration: 0.5,
+          ease: "power1.in",
+        });
 
         const winEffect = Spine.from({
           skeleton: "animation_phoenix_cash-skeleton",
@@ -263,7 +270,7 @@ export class PhaseMachine {
         console.log(winEffect.skeleton.data.animations);
         setTimeout(() => {
           const winmodal = new WinModal(this.app!);
-          winmodal.show(69);
+          winmodal.show(win);
         }, 1450);
       }
       return "idle";

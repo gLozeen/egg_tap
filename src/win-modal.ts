@@ -88,12 +88,6 @@ export class WinModal {
     gsap.set(textContainer.scale, { x: 0.8, y: 0.8 });
     this.isVisible = true;
 
-    eventBus.emit(EVENTS.backgroundActive, {
-      alpha: 0.5,
-      duration: 0.5,
-      ease: "power1.in",
-    });
-
     gsap.to(textContainer.scale, {
       x: 1,
       y: 1,

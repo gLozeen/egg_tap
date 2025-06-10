@@ -20,13 +20,15 @@ export class Finances {
 
     this.balance -= this.betAmount;
   }
-  winHandler() {
+  winHandler(): number {
     const winOutcome: SlotOutcome = this.slotMath.getRandomOutcome();
-    this.balance += this.slotMath.calculateWin(
+    const totalWin = this.slotMath.calculateWin(
       this.totalBet,
       winOutcome.multiplier
     );
+    this.balance += totalWin;
     this.totalBet = 0;
+    return totalWin;
   }
 }
 export const finances = new Finances();
