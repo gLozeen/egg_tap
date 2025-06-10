@@ -141,7 +141,6 @@ const setSettings = (
     }
     if (option.type == "slider") {
       const isNumber = typeof option.value!.valueOf() == "number";
-      console.log(option.value, isNumber);
       const slider = new SliderContainer(option.label, {
         container: container,
         eventName: option.eventName,

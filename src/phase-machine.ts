@@ -6,7 +6,7 @@ import { globalStore } from "./globalStore";
 import { finances } from "./finances";
 import { WinModal } from "./win-modal";
 import { eventBus, EVENTS } from "./ui";
-import { IReactionDisposer, makeAutoObservable, reaction } from "mobx";
+import { autorun, IReactionDisposer, makeAutoObservable, reaction } from "mobx";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -80,11 +80,14 @@ export class PhaseMachine {
       eventBus.on("volume_change", (message) => {
         backgroundMusic.volume = message.volume;
         this.setMusicVolume(backgroundMusic.volume);
-        console.log(window.localStorage.getItem("musicVolume"));
       });
 
       eventBus.on(EVENTS.autoplay, () => {
         this.setAutoplayActive(this.autoplayActive ? false : true);
+      });
+
+      eventBus.on(EVENTS.backgroundActive, () => {
+        this.setAutoplayActive(false);
       });
 
       eventBus.on(EVENTS.backgroundInactive, () => {
@@ -98,8 +101,10 @@ export class PhaseMachine {
       background.y = this.app.screen.height / 2;
       this.app.stage.addChild(background);
 
-      document.getElementById("balanceAmount")!.innerText =
-        finances.balance.toString();
+      autorun(() => {
+        document.getElementById("balanceAmount")!.innerText =
+          finances.balance.toString();
+      });
 
       //@ts-ignore
       globalThis.__PIXI_APP__ = this.app;
@@ -164,20 +169,18 @@ export class PhaseMachine {
     idle: async () => {
       return new Promise<string>(async (resolve) => {
         if (this.N == 0) this.N = Math.floor(Math.random() * (85 - 5) + 5);
+        console.log(this.N);
 
         const disposer = once(
           () => this.autoplayActive,
           () => resolve("tap")
         );
 
-        console.log(globalStore.egg?.listeners("pointerdown"));
-
         if (this.autoplayActive) {
           await sleep(100);
         } else {
           await new Promise<void>((resolve) => {
             globalStore.egg?.on("pointerdown", () => {
-              console.log(globalStore.egg?.listeners("pointerdown"));
               globalStore.egg?.removeListener("pointerdown");
               resolve();
             });
@@ -241,7 +244,6 @@ export class PhaseMachine {
     },
     win: async () => {
       if (globalStore.tapCount == this.N) {
-        this.autoplayActive = false;
         this.N = 0;
         globalStore.tapCount = 0;
         finances.winHandler();
