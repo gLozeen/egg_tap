@@ -30,5 +30,8 @@ export class Finances {
     this.totalBet = 0;
     return totalWin;
   }
+  setBetAmount(newBet: number) {
+    if (newBet > 0) this.betAmount = newBet;
+  }
 }
 export const finances = new Finances();

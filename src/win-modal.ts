@@ -77,11 +77,13 @@ export class WinModal {
     });
 
     gsap.to(currentText, {
-      val: betAmount,
+      val: betAmount.toLocaleString("en-US"),
       duration: 1,
       ease: "power1.out",
       onUpdate: () => {
-        textContainer.text = Math.floor(currentText.val).toString();
+        textContainer.text = (
+          Math.floor(currentText.val * 100) / 100
+        ).toString();
       },
     });
 

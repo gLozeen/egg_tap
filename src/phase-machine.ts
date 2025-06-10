@@ -93,6 +93,13 @@ export class PhaseMachine {
         if (wasActive) this.setAutoplayActive(true);
       });
 
+      eventBus.on(EVENTS.buttonUp, () => {
+        finances.setBetAmount(finances.betAmount + 1);
+      });
+      eventBus.on(EVENTS.buttonDown, () => {
+        finances.setBetAmount(finances.betAmount - 1);
+      });
+
       const background = new Sprite(Texture.from("maingame_bg"));
 
       background.anchor.set(0.5);
@@ -103,6 +110,8 @@ export class PhaseMachine {
       autorun(() => {
         document.getElementById("balanceAmount")!.innerText =
           finances.balance.toString();
+        document.getElementById("betAmount")!.innerText =
+          finances.betAmount.toString();
       });
 
       //@ts-ignore
@@ -236,7 +245,7 @@ export class PhaseMachine {
 
         finances.tapHandler();
 
-        globalStore.text.text = finances.totalBet.toLocaleString("en-US");
+        globalStore.text.text = globalStore.tapCount;
       }
 
       return "win";
