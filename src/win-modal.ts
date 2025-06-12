@@ -4,6 +4,7 @@ import { Application, BitmapText, Graphics } from "pixi.js";
 import { globalStore } from "./globalStore";
 import { finances } from "./finances";
 import { eventBus, EVENTS } from "./ui";
+import { tickUpNumber } from "./utils";
 
 export class WinModal {
   box: Graphics;
@@ -76,15 +77,13 @@ export class WinModal {
       alpha: 0,
     });
 
-    gsap.to(currentText, {
-      val: betAmount.toLocaleString("en-US"),
-      duration: 1,
-      ease: "power1.out",
-      onUpdate: () => {
-        textContainer.text = (
-          Math.floor(currentText.val * 100) / 100
-        ).toString();
-      },
+    tickUpNumber({
+      element: textContainer,
+      targetValue: betAmount,
+      duration: 2,
+      step: 0.01,
+      decimals: 2,
+      ease: "power2.out",
     });
 
     gsap.set(textContainer.scale, { x: 0.8, y: 0.8 });
