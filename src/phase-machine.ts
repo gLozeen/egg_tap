@@ -31,6 +31,9 @@ export class PhaseMachine {
   private app?: Application;
   private N: number = 0;
   private autoplayActive: boolean = false;
+  private backgroundMusic: HTMLAudioElement = new Audio(
+    "sounds/Ph_main_game_ambient_1.wav"
+  );
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
       await Assets.init({ manifest: manifest });
@@ -47,15 +50,23 @@ export class PhaseMachine {
         view: document.getElementById("pixiCanvas")! as HTMLCanvasElement,
       });
 
-      const backgroundMusic = new Audio("sounds/Ph_main_game_ambient_1.wav");
-      backgroundMusic.loop = true;
+      this.backgroundMusic.loop = true;
       document.addEventListener(
         "click",
         () => {
-          backgroundMusic.play();
+          this.backgroundMusic.play();
         },
         { once: true }
       );
+
+      try {
+        this.backgroundMusic.volume = parseFloat(
+          window.localStorage.getItem("musicVolume")!
+        );
+      } catch (err) {
+        console.log(err);
+        this.backgroundMusic.volume = 0.5;
+      }
 
       eventBus.emit(EVENTS.UI_INIT, {
         app: this.app,
@@ -64,22 +75,14 @@ export class PhaseMachine {
           {
             type: "slider",
             label: "Volume",
-            value: parseFloat(window.localStorage.getItem("musicVolume")!),
+            value: this.getMusicVolume(),
             eventName: "volume_change",
           },
         ],
       });
-      try {
-        backgroundMusic.volume = parseFloat(
-          window.localStorage.getItem("musicVolume")!
-        );
-      } catch (err: any) {
-        console.log(err);
-      }
 
       eventBus.on("volume_change", (message) => {
-        backgroundMusic.volume = message.volume;
-        this.setMusicVolume(backgroundMusic.volume);
+        this.setMusicVolume(message.volume);
       });
 
       let wasActive = false;
@@ -305,8 +308,18 @@ export class PhaseMachine {
   setMusicVolume(value: number) {
     try {
       window.localStorage.setItem("musicVolume", value.toString());
+      this.backgroundMusic.volume = value;
     } catch (err: any) {
       console.log(err);
+      this.backgroundMusic.volume = value;
+    }
+  }
+  getMusicVolume() {
+    try {
+      return parseFloat(window.localStorage.getItem("musicVolume")!);
+    } catch (err) {
+      console.log(err);
+      return this.backgroundMusic.volume;
     }
   }
 }
