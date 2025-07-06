@@ -316,6 +316,8 @@ export class PhaseMachine {
   }
   getMusicVolume() {
     try {
+      if (isNaN(parseFloat(window.localStorage.getItem("musicVolume")!)))
+        throw "No local storage";
       return parseFloat(window.localStorage.getItem("musicVolume")!);
     } catch (err) {
       console.log(err);
