@@ -127,7 +127,7 @@ const setSettings = (
       const element = new CheckBox({
         label: option.label,
         eventName: option.eventName,
-        isChecked: true,
+        isChecked: option.value!.valueOf() as boolean,
         textures: {
           bg: "check-box",
           bg_h: "check-box-h",
@@ -144,8 +144,7 @@ const setSettings = (
       const slider = new SliderContainer(option.label, {
         container: container,
         eventName: option.eventName,
-        //@ts-ignore
-        currentValue: isNumber ? option.value!.valueOf() : 1,
+        currentValue: isNumber ? (option.value!.valueOf() as number) : 1,
         width: 400,
         textures: {
           track: "bar_bg",
@@ -165,7 +164,7 @@ const setSettings = (
 };
 
 eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
-  console.log(options.app.screen.width);
+  console.log("Screen width:", options.app.screen.width);
   let currentlyOpened: string;
 
   document.getElementById("uiContainer")!.style.width =

@@ -89,11 +89,11 @@ export class PhaseMachine {
 
       eventBus.on(EVENTS.autoplay, () => {
         this.setAutoplayActive(this.autoplayActive ? false : true);
-        wasActive = true;
+        wasActive = this.autoplayActive;
       });
 
       eventBus.on(EVENTS.backgroundInactive, () => {
-        if (wasActive) this.setAutoplayActive(true);
+        this.setAutoplayActive(wasActive);
       });
 
       eventBus.on(EVENTS.buttonUp, () => {
@@ -180,7 +180,7 @@ export class PhaseMachine {
     idle: async () => {
       return new Promise<string>(async (resolve) => {
         if (this.N == 0) this.N = Math.floor(Math.random() * (85 - 5) + 5);
-        console.log(this.N);
+        console.log("Tap amount:", this.N);
 
         const disposer = once(
           () => this.autoplayActive,

@@ -233,6 +233,7 @@ export class SliderContainer extends Container {
   constructor(label: string, sliderOptions: SliderOptions) {
     super();
     this.slider = new Slider(sliderOptions);
+    console.log("Slider:", this.slider, sliderOptions);
     this.labelText = new BitmapText({
       text: label,
       style: {
