@@ -1,5 +1,4 @@
 import {
-  Application,
   BitmapText,
   Container,
   FederatedPointerEvent,
@@ -7,9 +6,8 @@ import {
   Sprite,
   Texture,
 } from "pixi.js";
-import { eventBus, find } from "./ui";
+import { eventBus } from "./ui";
 import gsap from "gsap";
-import { AppendKeyPrefix } from "i18next";
 
 interface CheckboxTextures {
   bg: string;
@@ -149,7 +147,7 @@ class Slider extends Container {
         this.trackStart.x,
         0,
         this.sliderWidth - this.trackStart.width / 2,
-        this.trackStart.height
+        this.trackStart.height,
       )
       .fill(0x000000);
 
@@ -218,7 +216,7 @@ class Slider extends Container {
     const thumbX = Math.max(0, Math.min(local.x, this.sliderWidth));
 
     gsap.quickTo(this.thumb, "x", { duration: 0.01, ease: "power1.out" })(
-      thumbX
+      thumbX,
     );
 
     this.fillRect.scale.x = this.thumb.x;

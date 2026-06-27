@@ -116,7 +116,7 @@ const setAnimations = (id: string, newSrc: string) => {
 const setSettings = (
   container: Container,
   settingOptions: [settingOptions],
-  mainX: number
+  mainX: number,
 ) => {
   const gap = 20;
   const padding = 150;
@@ -177,7 +177,7 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
       console.log(container);
       container.style.pointerEvents = "none";
       gsap.to(container, message);
-    }
+    },
   );
   eventBus.on(
     EVENTS.backgroundInactive,
@@ -186,7 +186,7 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
       console.log(container);
       container.style.pointerEvents = "all";
       gsap.to(container, message);
-    }
+    },
   );
 
   eventBus.on(EVENTS.info, (message: HTMLElement) => {
@@ -284,7 +284,7 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
             setSettings(
               background,
               options.settingOptions,
-              labelContainer.x - labelContainer.width / 2
+              labelContainer.x - labelContainer.width / 2,
             );
             gsap.to(background, {
               alpha: 1,
@@ -302,7 +302,7 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
       setSettings(
         background,
         options.settingOptions,
-        labelContainer.x - labelContainer.width / 2
+        labelContainer.x - labelContainer.width / 2,
       );
       gsap.to(background, {
         alpha: 1,
@@ -311,6 +311,14 @@ eventBus.on(EVENTS.UI_INIT, (options: setupUiOptions) => {
       });
 
       currentlyOpened = EVENTS.settings;
+    }
+  });
+
+  options.settingOptions.forEach((option) => {
+    if (option.type === "slider") {
+      eventBus.on(option.eventName, (data: { volume: number }) => {
+        option.value = data.volume;
+      });
     }
   });
 

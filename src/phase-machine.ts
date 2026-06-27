@@ -13,7 +13,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 function once<T>(
   observableGetter: () => T,
   effect: (newValue: T, oldValue: T | undefined) => void,
-  options?: { fireImmediately?: boolean }
+  options?: { fireImmediately?: boolean },
 ): IReactionDisposer {
   let disposer: IReactionDisposer;
   disposer = reaction(
@@ -22,7 +22,7 @@ function once<T>(
       effect(newValue, oldValue);
       disposer(); // Dispose after first run
     },
-    options
+    options,
   );
   return disposer;
 }
@@ -32,7 +32,7 @@ export class PhaseMachine {
   private N: number = 0;
   private autoplayActive: boolean = false;
   private backgroundMusic: HTMLAudioElement = new Audio(
-    "sounds/Ph_main_game_ambient_1.wav"
+    "sounds/Ph_main_game_ambient_1.wav",
   );
   private phases: Record<Phase, PhaseHandler> = {
     load: async () => {
@@ -56,12 +56,12 @@ export class PhaseMachine {
         () => {
           this.backgroundMusic.play();
         },
-        { once: true }
+        { once: true },
       );
 
       try {
         this.backgroundMusic.volume = parseFloat(
-          window.localStorage.getItem("musicVolume")!
+          window.localStorage.getItem("musicVolume")!,
         );
       } catch (err) {
         console.log(err);
@@ -184,7 +184,7 @@ export class PhaseMachine {
 
         const disposer = once(
           () => this.autoplayActive,
-          () => resolve("tap")
+          () => resolve("tap"),
         );
 
         if (this.autoplayActive) {
@@ -222,9 +222,9 @@ export class PhaseMachine {
               ? "two_step_left"
               : "two_step_right"
             : globalStore.side == 0
-            ? "step_left"
-            : "step_right",
-          false
+              ? "step_left"
+              : "step_right",
+          false,
         );
 
         if (
@@ -239,7 +239,7 @@ export class PhaseMachine {
           globalStore.egg_effects.state.setAnimation(
             0,
             globalStore.side == 0 ? "two_step_left" : "two_step_right",
-            false
+            false,
           );
 
         globalStore.side = globalStore.side == 0 ? 1 : 0;
